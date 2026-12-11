@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Docker 启动台</title>
+<script>
+(function () {
+  var path = location.pathname;
+  if (path.charAt(path.length - 1) === "/") return;
+  var last = path.split("/").pop() || "";
+  if (last.indexOf(".") === -1) {
+    var base = document.createElement("base");
+    base.href = path + "/";
+    document.head.appendChild(base);
+  } else {
+    location.replace(path.slice(0, path.lastIndexOf("/") + 1));
+  }
+})();
+</script>
+<script>
+(function () {
+  var mode = "auto";
+  try {
+    var stored = localStorage.getItem("fnos-dl.theme");
+    if (stored === "light" || stored === "dark" || stored === "auto") mode = stored;
+  } catch (err) {}
+  var dark = mode === "dark";
+  if (!dark && mode === "auto") {
+    dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  }
+  var resolved = dark ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", resolved);
+  document.documentElement.style.colorScheme = resolved;
+})();
+</script>
+<style>[hidden] { display: none !important; }</style>
+<script>
+(function () {
+  var style = document.createElement("link");
+  style.rel = "stylesheet";
+  style.href = "assets/__ASSET_REV__/style.css";
+  document.head.appendChild(style);
+})();
+</script>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <h1 class="brand">Docker 启动台</h1>
+    <input id="search" class="search" type="search" placeholder="搜索名称 / 项目 / 镜像 / 端口" autocomplete="off">
+    <div class="topbar-nav">
+      <button id="custom-btn" class="btn sm primary" type="button" title="添加自定义桌面图标" aria-label="添加自定义桌面图标"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></button>
+      <button id="refresh-btn" class="btn sm" type="button" title="刷新" aria-label="刷新"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><path d="M21 3v6h-6"></path></svg></button>
+      <nav id="tabs" class="tabs">
+        <button class="tab active" data-tab="launchpad" type="button">启动台</button>
+        <button class="tab" data-tab="desktop" type="button">桌面管理</button>
+        <button class="tab" data-tab="settings" type="button">设置</button>
+      </nav>
+    </div>
+  </div>
+</header>
+<main id="view" class="view">
+  <div id="startup-status" class="empty" role="status">正在载入 Docker 启动台。如果一直停在此处，请刷新页面。</div>
+</main>
+<div id="toasts" class="toasts"></div>
+<div id="overlay-root"></div>
+<script>
+(function () {
+  var entry = document.createElement("script");
+  entry.type = "module";
+  entry.src = "assets/__ASSET_REV__/app.js";
+  entry.addEventListener("error", function () {
+    var status = document.getElementById("startup-status");
+    if (status) status.textContent = "启动台资源加载失败，请刷新页面后重试。";
+  });
+  document.body.appendChild(entry);
+})();
+</script>
+</body>
+</html>

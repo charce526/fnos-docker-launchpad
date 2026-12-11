@@ -1,0 +1,15 @@
+{
+    ".url": {
+        "fnos-docker-launchpad.main": {
+            "title": "Docker 启动台",
+            "icon": "images/icon_{0}.png",
+            "type": "iframe",
+            "protocol": "",
+            "gatewayPrefix": "/app/fnos-docker-launchpad",
+            "gatewaySocket": "app.sock",
+            "url": "/app/fnos-docker-launchpad/",
+            "allUsers": false,
+            "noDisplay": false
+        }
+    }
+}

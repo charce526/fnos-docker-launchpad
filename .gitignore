@@ -1,0 +1,12 @@
+# Build artifacts
+*.exe
+/docklaunch-server
+/server
+.build/
+*.fpk
+data/
+smoke-data/
+*.tmp
+_fixer/
+__pycache__/
+*.py[cod]

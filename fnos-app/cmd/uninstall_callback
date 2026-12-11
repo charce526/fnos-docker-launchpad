@@ -1,0 +1,9 @@
+#!/bin/bash
+# 桌面和数据清理由后台任务处理，此处仅清理运行时套接字。
+set -u
+
+if [ -n "${TRIM_APPDEST:-}" ]; then
+    rm -f "${TRIM_APPDEST}/app.sock" 2>/dev/null || true
+fi
+
+exit 0

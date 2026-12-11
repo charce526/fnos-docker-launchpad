@@ -1,0 +1,39 @@
+[
+    {
+        "stepTitle": "卸载与数据清理",
+        "items": [
+            {
+                "type": "radio",
+                "field": "wizard_keep_icons",
+                "label": "如何处理 Docker 启动台的数据？",
+                "initValue": "remove",
+                "options": [
+                    {
+                        "label": "只移除桌面快捷方式，保留启动台配置",
+                        "value": "remove"
+                    },
+                    {
+                        "label": "保留桌面快捷方式和启动台配置",
+                        "value": "keep"
+                    },
+                    {
+                        "label": "移除桌面快捷方式并重置启动台",
+                        "value": "reset"
+                    }
+                ]
+            },
+            {
+                "type": "tips",
+                "helpText": "主应用卸载后，所选清理会在后台完成。需要重装时，请等清理完成后再安装。"
+            },
+            {
+                "type": "tips",
+                "helpText": "重置将永久清除桌面管理记录、自定义链接、隐藏与置顶状态、子路径等容器配置、全局设置及图标数据。重装后会使用默认配置。"
+            },
+            {
+                "type": "tips",
+                "helpText": "以上选项均不影响 Docker 容器、镜像或卷。主题和视图样式由浏览器保存。保留的桌面快捷方式在卸载后可能暂时无法打开。"
+            }
+        ]
+    }
+]

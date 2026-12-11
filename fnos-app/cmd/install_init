@@ -1,0 +1,12 @@
+#!/bin/bash
+# 防止安装覆盖仍在后台清理的数据。
+lock_file="${TRIM_PKGVAR:-}/.desktop-cleanup.lock"
+if [ -n "${TRIM_PKGVAR:-}" ] && [ -f "${lock_file}" ] && ! flock -n "${lock_file}" true; then
+    message="Docker 启动台正在后台清理上一次卸载的数据。请等待清理完成后再安装。"
+    if [ -n "${TRIM_TEMP_LOGFILE:-}" ]; then
+        printf '%s\n' "${message}" > "${TRIM_TEMP_LOGFILE}" || true
+    fi
+    printf '%s\n' "${message}" >&2
+    exit 1
+fi
+exit 0

@@ -1,0 +1,74 @@
+#!/bin/bash
+# 按卸载向导选择清理桌面快捷方式或重置应用数据。
+set -u
+
+case "${wizard_keep_icons:-}" in
+    remove) cleanup_flag="-cleanup-desktop" ;;
+    reset) cleanup_flag="-reset-on-uninstall" ;;
+    *) exit 0 ;;
+esac
+[ "${TRIM_APP_STATUS:-}" != "UPGRADE" ] || exit 0
+
+if [ -z "${TRIM_APPDEST:-}" ] || [ -z "${TRIM_PKGVAR:-}" ]; then
+    echo "无法确定 Docker 启动台的安装目录或数据目录。" >&2
+    exit 1
+fi
+
+upgrade_flag="${TRIM_PKGVAR}/desktop-upgrading"
+if [ -f "${upgrade_flag}" ]; then
+    flag_time="$(cat "${upgrade_flag}" 2>/dev/null)"
+    if [[ "${flag_time}" =~ ^[1-9][0-9]{8,10}$ ]]; then
+        elapsed=$(( $(date +%s) - flag_time ))
+        if [ "${elapsed}" -ge 0 ] && [ "${elapsed}" -le 600 ]; then
+            exit 0
+        fi
+    fi
+fi
+
+fail() {
+    if [ -n "${TRIM_TEMP_LOGFILE:-}" ]; then
+        printf '%s\n' "$1" > "${TRIM_TEMP_LOGFILE}" || true
+    fi
+    printf '%s\n' "$1" >&2
+    exit 1
+}
+
+# The package's var symlink can disappear when fnOS removes the main app.
+TRIM_PKGVAR="$(cd -- "${TRIM_PKGVAR}" && pwd -P)" ||
+    fail "无法定位 Docker 启动台的数据目录。"
+export TRIM_PKGVAR
+
+command -v flock >/dev/null && command -v setsid >/dev/null ||
+    fail "系统缺少启动后台清理所需的 flock 或 setsid。"
+exec 9>>"${TRIM_PKGVAR}/.desktop-cleanup.lock" ||
+    fail "无法打开 Docker 启动台的卸载清理锁。"
+flock -n 9 || fail "Docker 启动台正在执行上一次卸载清理。"
+
+installed_binary="${TRIM_APPDEST}/fnos-docker-launchpad"
+log_file="${TRIM_PKGVAR}/info.log"
+if ! : >> "${log_file}"; then
+    fail "无法写入 Docker 启动台的卸载日志。"
+fi
+job_dir="$(mktemp -d "${TRIM_PKGVAR}/.desktop-cleanup.XXXXXXXX")" ||
+    fail "无法创建 Docker 启动台的卸载清理目录。"
+runner="${job_dir}/fnos-docker-launchpad"
+if ! cp -p -- "${installed_binary}" "${runner}"; then
+    rm -f -- "${runner}"
+    rmdir -- "${job_dir}"
+    fail "无法准备 Docker 启动台的后台清理程序。"
+fi
+
+# The detached shell owns the inherited lock until cleanup finishes.
+setsid bash -c '
+    job_dir="$1"
+    runner="${job_dir}/fnos-docker-launchpad"
+    trap '\''rm -f -- "$runner"; rmdir -- "$job_dir"'\'' EXIT
+    cd -- "${TRIM_PKGVAR}" || exit 1
+    printf "[%s] [uninstall] 等待主应用卸载完成\n" "$(date "+%Y-%m-%d %H:%M:%S")"
+    "$runner" -data "$2" "$3" -wait-for-uninstall "$4"
+    result=$?
+    printf "[%s] [uninstall] 后台清理退出码：%s\n" "$(date "+%Y-%m-%d %H:%M:%S")" "$result"
+    exit "$result"
+' desktop-cleanup "${job_dir}" "${TRIM_PKGVAR}/data" "${cleanup_flag}" "${installed_binary}" \
+    </dev/null >>"${log_file}" 2>&1 &
+exit 0
